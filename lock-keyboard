@@ -1,0 +1,16 @@
+#!/bin/sh
+
+case "$1" in
+    on)
+        # Kill any existing instance first
+        pkill -x lock-keyboard-daemon 2>/dev/null
+        exec lock-keyboard-daemon
+        ;;
+    off)
+        pkill -x lock-keyboard-daemon
+        ;;
+    *)
+        echo "Usage: lock-keyboard on|off" >&2
+        exit 1
+        ;;
+esac
