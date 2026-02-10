@@ -6,6 +6,8 @@
  * for instant LED control (required because keyd manages the LED
  * via sysfs and would reset it otherwise).
  *
+ * keyd remaps ESC to F13 at the evdev level (keycode 191 in X).
+ *
  * Requires: user in 'input' group (for /dev/input/eventX write access)
  */
 
@@ -121,14 +123,10 @@ int main(void)
 	signal(SIGINT, cleanup);
 
 	Window root = DefaultRootWindow(dpy);
-	int ret = XGrabKeyboard(dpy, root, True, GrabModeAsync, GrabModeAsync,
-				CurrentTime);
-	if (ret != GrabSuccess) {
-		fprintf(stderr, "lock-keyboard: failed to grab keyboard (code %d)\n", ret);
-		if (evdev_fd >= 0)
-			close(evdev_fd);
-		XCloseDisplay(dpy);
-		return 1;
+	int ret;
+	while ((ret = XGrabKeyboard(dpy, root, True, GrabModeAsync, GrabModeAsync,
+				    CurrentTime)) != GrabSuccess) {
+		usleep(10000); /* 10ms — wait for dwm's active grab to end */
 	}
 
 	led_set(1);
