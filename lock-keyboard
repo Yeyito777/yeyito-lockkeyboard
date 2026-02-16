@@ -2,8 +2,7 @@
 
 case "$1" in
     on)
-        # Kill any existing instance first
-        pkill -x lock-keyboard-daemon 2>/dev/null
+        pgrep -x lock-keyboard-daemon >/dev/null && exit 0
         exec lock-keyboard-daemon
         ;;
     off)

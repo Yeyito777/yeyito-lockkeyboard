@@ -20,6 +20,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/file.h>
 #include <unistd.h>
 
 static Display *dpy;
@@ -109,6 +110,10 @@ static int find_keyboard_evdev(void)
 
 int main(void)
 {
+	int lockfd = open("/tmp/lock-keyboard-daemon.lock", O_CREAT | O_WRONLY, 0644);
+	if (lockfd < 0 || flock(lockfd, LOCK_EX | LOCK_NB) < 0)
+		return 0;
+
 	dpy = XOpenDisplay(NULL);
 	if (!dpy) {
 		fprintf(stderr, "lock-keyboard: cannot open display\n");
